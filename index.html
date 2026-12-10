@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#F2F3F7">
   <title>Supplier Price Tracker | TME</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=761a856faf69"></script>
 </head>
 <body>
   <div id="workspace" hidden>
@@ -47,7 +47,8 @@
         </div>
         <div class="dashboard-main">
           <div id="sample" class="panel empty">
-            <div><h2>No costs to display yet</h2><p>Approve invoice lines to calculate monthly costs, or explore the report with sample invoices.</p></div>
+            <div><h2 id="empty-report-title">No costs to display yet</h2><p id="empty-report-description">Confirm an invoice to see its costs in the monthly report.</p></div>
+            <button type="button" id="latest-report" hidden>View latest report</button>
             <button type="button" id="demo">View sample report</button>
           </div>
           <section id="report" class="panel" hidden>

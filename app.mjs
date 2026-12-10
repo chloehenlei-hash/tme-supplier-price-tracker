@@ -5,6 +5,7 @@ const month = $('#month');
 const intake = $('#intake');
 const editor = $('#editor');
 const form = $('#invoice-form');
+const latestReport = $('#latest-report');
 const pagesBackend = document.querySelector('meta[name="tme-api-origin"]')?.content;
 const apiURL = path => new URL('./api/' + path, pagesBackend || location.href);
 const workspace = $('#workspace');
@@ -15,6 +16,7 @@ const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Kuala_Lumpur',yea
 let invoices = [];
 let example = false;
 let standalone = false;
+let reportMonthInitialized = false;
 let active = null;
 let busy = false;
 let noticeTimer;
@@ -99,6 +101,8 @@ async function load() {
   try {
     invoices = await api('invoices');
     if (!Array.isArray(invoices)) throw new Error('The invoice server returned an unexpected result.');
+    if (!reportMonthInitialized) month.value = latestReportMonth() || month.value;
+    reportMonthInitialized = true;
     $('#connection').hidden = false;
     notice();
   } catch (error) {
@@ -130,6 +134,16 @@ function currentInvoices() {
   return example ? samples(month.value || today.slice(0,7)) : invoices;
 }
 
+function latestReportMonth() {
+  let latest = '';
+  for (const invoice of invoices) {
+    if (invoice.status !== 'approved' || !invoice.lines?.length) continue;
+    const period = invoice.date?.slice(0,7);
+    if (isMonth(period) && period > latest) latest = period;
+  }
+  return latest;
+}
+
 function render() {
   if (!isMonth(month.value)) return;
   renderCosts();
@@ -140,6 +154,15 @@ function renderCosts() {
   const rows = costs(currentInvoices(),month.value);
   $('#sample').hidden = rows.length > 0;
   $('#report').hidden = !rows.length;
+  if (!rows.length && latestReport) {
+    const latest = latestReportMonth();
+    $('#empty-report-title').textContent = `No confirmed costs for ${monthName(month.value)}`;
+    $('#empty-report-description').textContent = latest
+      ? 'Choose a different report month to see your saved costs.'
+      : 'Confirm an invoice to see its costs in the monthly report.';
+    latestReport.hidden = !latest;
+    $('#demo').hidden = !!latest;
+  }
   const max = (field, predicate = () => true) => [...rows].filter(row => row[field] !== null && predicate(row)).sort((a,b) => b[field]-a[field])[0];
   const increased = max('changePct', row => row.changePct > 0);
   const fluctuated = max('volatility');
@@ -342,7 +365,14 @@ $('#demo').addEventListener('click',() => {
   $('#notice').append(' ',exit);
   render();
 });
-month.addEventListener('change',render);
+month.addEventListener('change',() => {
+  reportMonthInitialized = true;
+  render();
+});
+latestReport?.addEventListener('click',() => {
+  month.value = latestReportMonth() || month.value;
+  render();
+});
 $('#search').addEventListener('input',renderCosts);
 $('#sort').addEventListener('change',renderCosts);
 $('#close-editor').addEventListener('click',() => editor.close());
