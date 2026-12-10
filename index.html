@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src https://tme-supplier-price-tracker.dshrwork.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="tme-api-origin" content="https://tme-supplier-price-tracker.dshrwork.chatgpt.site">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F2F3F7">
+  <title>Supplier Price Tracker | TME</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div id="workspace" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true">TME</span><span>Purchasing</span></a>
+      <nav aria-label="Workspace">
+        <button type="button" data-view="costs" aria-current="page">Overview</button>
+        <button type="button" data-upload>Scan</button>
+        <button type="button" data-view="invoices">Invoices <span id="nav-count" hidden></span></button>
+      </nav>
+      <div class="topbar-meta">
+        <time id="today"></time>
+        <span id="connection" class="status approved" hidden>Connected</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section id="costs-page">
+      <div class="page-heading">
+        <div><h1>Supplier price tracker</h1><p>Monthly unit costs and changes by supplier and item.</p></div>
+        <label class="month-field">Report month<input id="month" type="month" required></label>
+      </div>
+      <div class="dashboard">
+        <div class="dashboard-side">
+          <div class="panel scan-panel">
+            <h2>Scan an invoice</h2>
+            <button class="primary scan-button" type="button" data-upload aria-label="Scan an invoice">
+              <span aria-hidden="true">+</span> New invoice
+            </button>
+          </div>
+          <div class="cards" id="highlights"></div>
+        </div>
+        <div class="dashboard-main">
+          <div id="sample" class="panel empty">
+            <div><h2>No costs to display yet</h2><p>Approve invoice lines to calculate monthly costs, or explore the report with sample invoices.</p></div>
+            <button type="button" id="demo">View sample report</button>
+          </div>
+          <section id="report" class="panel" hidden>
+            <header class="panel-head">
+              <h2>Cost comparison</h2>
+              <div class="filters">
+                <label><span class="sr-only">Find supplier or item</span><input type="search" id="search" placeholder="Find supplier or item"></label>
+                <label><span class="sr-only">Sort costs</span><select id="sort"><option value="impact">Cost impact</option><option value="change">Cost increase %</option><option value="volatility">Price fluctuation</option><option value="supplier">Supplier name</option></select></label>
+              </div>
+            </header>
+            <div class="table-wrap" tabindex="0" aria-label="Scrollable monthly cost comparison">
+              <table>
+                <thead><tr id="cost-head"></tr></thead>
+                <tbody id="cost-rows"></tbody>
+              </table>
+            </div>
+            <footer class="panel-foot">Cost impact is the unit cost change multiplied by this month’s quantity. Fluctuation compares the highest and lowest monthly unit costs in the four-month view.</footer>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="invoices-page" hidden>
+      <div class="page-heading">
+        <div><h1>Invoices</h1><p>Review uploaded purchases and add historical records.</p></div>
+        <div class="page-actions">
+          <button type="button" id="manual">Enter invoice</button>
+          <button type="button" class="primary" data-upload>Scan invoice</button>
+        </div>
+      </div>
+      <section class="panel invoice-register">
+        <header class="panel-head"><div><h2>Invoice register</h2><p>Approved lines feed the monthly cost report.</p></div></header>
+        <div class="table-wrap" tabindex="0" aria-label="Scrollable invoice register">
+          <table><thead><tr><th scope="col">Invoice</th><th scope="col">Supplier</th><th scope="col">Invoice date</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+          <tbody id="invoice-rows"></tbody></table>
+        </div>
+      </section>
+    </section>
+  </main>
+  <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+  <input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif" hidden>
+
+  <dialog id="intake" aria-labelledby="intake-title">
+    <header class="panel-head">
+      <h2 id="intake-title">Scan an invoice</h2>
+      <button type="button" id="close-intake">Close</button>
+    </header>
+    <div id="intake-options" class="intake-content">
+      <button type="button" class="primary" data-pick="camera">Take a photo</button>
+      <button type="button" data-pick="file">Choose a file</button>
+      <p>PDF, JPG, PNG or HEIC. Up to 12 MB per invoice.</p>
+    </div>
+    <div id="intake-progress" class="intake-content" hidden>
+      <p class="progress-heading"><span id="scan-phase" role="status">Uploading invoice</span><strong id="scan-percent">0%</strong></p>
+      <progress id="scan-progress" value="0" max="100" aria-label="Invoice scan progress"></progress>
+      <p id="scan-filename" class="muted"></p>
+    </div>
+    <p id="intake-error" class="intake-error" role="alert" hidden></p>
+  </dialog>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="invoice-form">
+      <header class="panel-head">
+        <div><h2 id="editor-title">Review invoice</h2><p id="editor-note"></p></div>
+        <button type="button" id="close-editor" aria-label="Close invoice editor">Close</button>
+      </header>
+      <div id="scan-result" role="status" class="scan-result" hidden>
+        <strong id="scan-result-title"></strong>
+        <span id="scan-result-detail"></span>
+      </div>
+      <div class="editor-content">
+        <div class="invoice-fields">
+          <label>Supplier<input name="supplier" required maxlength="160"></label>
+          <label>Invoice number<input name="number" required maxlength="100"></label>
+          <label>Invoice date<input name="date" type="date" required></label>
+          <label>Currency<input name="currency" value="MYR" minlength="3" maxlength="3" pattern="[A-Za-z]{3}" required></label>
+        </div>
+        <p class="help">Use consistent product names and base units. Enter net line cost after discounts, before separately charged tax and freight.</p>
+        <div id="line-rows" class="invoice-items"></div>
+        <button type="button" id="add-line">Add item</button>
+        <a id="original" target="_blank" rel="noopener" hidden>Open original invoice</a>
+        <details id="scan-details" hidden><summary>Recognized text</summary><pre id="scan-text"></pre></details>
+      </div>
+      <footer class="editor-actions"><p id="form-error" role="alert"></p><button type="submit" class="primary">Confirm invoice</button></footer>
+    </form>
+  </dialog>
+  </div>
+  <dialog id="pages-login" aria-labelledby="pages-login-title" class="login-panel">
+    <span class="mark">TME</span>
+    <h1 id="pages-login-title">Supplier price tracker</h1>
+    <form method="dialog" id="pages-login-form">
+      <label for="pages-pin">Team PIN</label>
+      <input id="pages-pin" name="pin" type="password" inputmode="numeric" maxlength="16" autocomplete="current-password" required>
+      <p id="pages-login-error" role="alert"></p>
+      <button class="primary" type="submit">Open tracker</button>
+    </form>
+  </dialog>
+</body>
+</html>
