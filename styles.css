@@ -83,14 +83,11 @@ main { max-width: 1240px; margin-inline: auto; padding: 26px 20px 60px; }
 .card { padding: 16px 14px; border-radius: 22px; }
 .card h2 { font: 600 13px/1.35 Inter, system-ui, sans-serif; margin: 0; letter-spacing: 0; color: var(--text2); }
 .card strong { display: block; margin: 5px 0 3px; font-size: clamp(24px, 3vw, 32px); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cost-tile { grid-column: 1 / -1; }
 .cost-tile strong { font-size: clamp(21px, 2.2vw, 27px); overflow-wrap: anywhere; }
 .card p { color: var(--text2); overflow-wrap: anywhere; font-size: 13px; }
 .primary-tile { background: var(--blue); color: var(--card); }
 .primary-tile :is(h2, p) { color: var(--card); }
-.done-tile { background: var(--lime); color: var(--lime-strong); }
-.done-tile :is(h2, p) { color: var(--lime-t); }
-.waiting-tile { background: var(--wait-bg); color: var(--wait); }
-.waiting-tile :is(h2, p) { color: var(--wait); }
 .panel-head { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 15px; padding: 24px; }
 .panel-head p { font-size: 13px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
@@ -186,7 +183,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--soft); p
 
 @media (max-width: 900px) {
   .dashboard { grid-template-columns: 1fr; }
-  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) and (max-width: 900px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cost-tile { grid-column: auto; }
 }
 @media (max-width: 639px) {
   .topbar-inner { display: flex; justify-content: space-between; min-height: 56px; padding-inline: 16px; }
@@ -196,7 +196,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--soft); p
   main { padding: 20px 16px calc(80px + env(safe-area-inset-bottom)); }
   .page-heading { align-items: start; flex-wrap: wrap; gap: 14px; }
   .dashboard, .dashboard-side { gap: 12px; }
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel { border-radius: 22px; }
   .scan-panel, .empty, .panel-head { padding: 18px; }
   #report .table-wrap, .invoice-register .table-wrap, .panel-foot { margin-inline: 18px; }

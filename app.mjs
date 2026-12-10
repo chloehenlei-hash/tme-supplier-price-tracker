@@ -167,12 +167,10 @@ function renderCosts() {
   const increased = max('changePct', row => row.changePct > 0);
   const fluctuated = max('volatility');
   const impact = max('impact', row => row.impact > 0 && row.currency === 'MYR');
-  const pending = currentInvoices().filter(invoice => invoice.status === 'review').length;
   const totals = [
     ['Largest price rise',increased ? percent(increased.changePct) : '—',increased ? increased.item : 'No comparable increase','primary-tile'],
     ['Largest price swing',fluctuated ? number(fluctuated.volatility*100,1) + '%' : '—',fluctuated ? fluctuated.item : 'Two months needed'],
     ['Highest added cost',impact ? 'RM ' + number(impact.impact) : '—',impact ? impact.item : 'No comparable increase','cost-tile'],
-    ['Invoices to review',String(pending),pending ? 'Awaiting confirmation' : 'Review queue clear',pending ? 'waiting-tile' : 'done-tile'],
   ];
   $('#highlights').replaceChildren(...totals.map(([label, metric, description, tone]) => {
     const card = element('article',undefined,'card');
